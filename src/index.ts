@@ -29,7 +29,7 @@ mcp.tool(
   async ({ query, filters }) => {
     const mod = await import("./tools/search-papers.js");
     const { papers } = await mod.searchPapers({ query, filters: filters || {} });
-    return { content: [{ type: "json", json: { papers } }] } as any;
+    return { content: [{ type: "text", text: JSON.stringify({ papers }) }] };
   }
 );
 
@@ -71,7 +71,7 @@ mcp.tool(
   async ({ paper, saveLocation }) => {
     const mod = await import("./tools/fetch-pdf.js");
     const result = await mod.fetchPdf({ paper, saveLocation });
-    return { content: [{ type: "json", json: result }] } as any;
+    return { content: [{ type: "text", text: JSON.stringify(result) }] };
   }
 );
 
@@ -86,7 +86,7 @@ mcp.tool(
   async ({ papers, workspace, workspaceConfig }) => {
     const mod = await import("./tools/save-workspace.js");
     const result = await mod.saveToWorkspace({ papers, workspace, workspaceConfig });
-    return { content: [{ type: "json", json: result }] } as any;
+    return { content: [{ type: "text", text: JSON.stringify(result) }] };
   }
 );
 
