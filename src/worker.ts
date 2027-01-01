@@ -1,107 +1,109 @@
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
+import { zodToJsonSchema } from "zod-to-json-schema";
 
-// Cloudflare Workers entry point
+// Cloudflare Workers entry point.
+// McpServer has no public list/call methods (a transport drives it), so the
+// Worker dispatches tools/list and tools/call itself from this table.
+
+interface WorkerTool {
+  description: string;
+  input: z.ZodTypeAny;
+  run: (args: any) => Promise<string>;
+}
+
+const tools: Record<string, WorkerTool> = {
+  search_papers: {
+    description: "Search for research papers across multiple academic databases",
+    input: z.object({
+      query: z.string(),
+      filters: z
+        .object({
+          yearFrom: z.number().optional(),
+          yearTo: z.number().optional(),
+          openAccessOnly: z.boolean().optional(),
+          maxResults: z.number().optional(),
+          sortBy: z.enum(["relevance", "date", "citations"]).optional(),
+        })
+        .passthrough()
+        .optional(),
+    }),
+    run: async ({ query, filters }) => {
+      const mod = await import("./tools/search-papers.js");
+      const { papers } = await mod.searchPapers({ query, filters: filters || {} });
+      return JSON.stringify({ papers });
+    },
+  },
+  generate_summary: {
+    description: "Generate AI-powered summary for a research paper",
+    input: z.object({
+      paperId: z.string(),
+      summaryType: z.enum(["brief", "detailed", "methodology", "findings"]).optional(),
+    }),
+    run: async ({ paperId, summaryType }) => {
+      const mod = await import("./tools/generate-summary.js");
+      const { summary } = await mod.generateSummary({ paperId, summaryType });
+      return summary;
+    },
+  },
+};
+
+const CORS = { "Access-Control-Allow-Origin": "*" };
+
+function json(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json", ...CORS },
+  });
+}
+
 export default {
   async fetch(request: Request, env: any, ctx: any): Promise<Response> {
     // Handle CORS
-    if (request.method === 'OPTIONS') {
+    if (request.method === "OPTIONS") {
       return new Response(null, {
         status: 200,
         headers: {
-          'Access-Control-Allow-Origin': '*',
-          'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-          'Access-Control-Allow-Headers': 'Content-Type',
+          ...CORS,
+          "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+          "Access-Control-Allow-Headers": "Content-Type",
         },
       });
     }
 
     try {
-      // Parse the request
-      const body = await request.json();
-      
-      // Create MCP server instance
-      const mcp = new McpServer(
-        { name: "research-paper-fetcher", version: "1.0.0" },
-        { capabilities: { tools: {} } }
-      );
+      const body = (await request.json()) as {
+        method?: string;
+        params?: { name?: string; arguments?: unknown };
+      };
 
-      // Register tools
-      mcp.tool(
-        "search_papers",
-        "Search for research papers across multiple academic databases",
-        {
-          query: z.string(),
-          filters: z
-            .object({
-              yearFrom: z.number().optional(),
-              yearTo: z.number().optional(),
-              openAccessOnly: z.boolean().optional(),
-              maxResults: z.number().optional(),
-              sortBy: z.enum(["relevance", "date", "citations"]).optional(),
-            })
-            .passthrough()
-            .optional(),
-        },
-        async ({ query, filters }) => {
-          const mod = await import("./tools/search-papers.js");
-          const { papers } = await mod.searchPapers({ query, filters: filters || {} });
-          return { content: [{ type: "json", json: { papers } }] } as any;
-        }
-      );
-
-      mcp.tool(
-        "generate_summary",
-        "Generate AI-powered summary for a research paper",
-        {
-          paperId: z.string(),
-          summaryType: z.enum(["brief", "detailed", "methodology", "findings"]).optional(),
-        },
-        async ({ paperId, summaryType }) => {
-          const mod = await import("./tools/generate-summary.js");
-          const { summary } = await mod.generateSummary({ paperId, summaryType });
-          return { content: [{ type: "text", text: summary }] } as any;
-        }
-      );
-
-      // Handle MCP protocol requests
       if (body.method === "tools/list") {
-        const result = await mcp.listTools();
-        return new Response(JSON.stringify(result), {
-          headers: {
-            'Content-Type': 'application/json',
-            'Access-Control-Allow-Origin': '*',
-          },
+        return json({
+          tools: Object.entries(tools).map(([name, t]) => ({
+            name,
+            description: t.description,
+            // cast: zodToJsonSchema's generics hit TS2589 (too deep) on nested schemas
+            inputSchema: zodToJsonSchema(t.input as any),
+          })),
         });
       }
 
       if (body.method === "tools/call") {
-        const result = await mcp.callTool(body.params.name, body.params.arguments);
-        return new Response(JSON.stringify(result), {
-          headers: {
-            'Content-Type': 'application/json',
-            'Access-Control-Allow-Origin': '*',
-          },
-        });
+        const name = body.params?.name ?? "";
+        const tool = tools[name];
+        if (!tool) {
+          return json({ error: `Unknown tool: ${name}` }, 404);
+        }
+        const parsed = tool.input.safeParse(body.params?.arguments ?? {});
+        if (!parsed.success) {
+          return json({ error: "Invalid arguments", issues: parsed.error.issues }, 400);
+        }
+        const text = await tool.run(parsed.data);
+        return json({ content: [{ type: "text", text }] });
       }
 
-      // Default response
-      return new Response(JSON.stringify({ error: "Method not supported" }), {
-        status: 400,
-        headers: {
-          'Content-Type': 'application/json',
-          'Access-Control-Allow-Origin': '*',
-        },
-      });
-
+      return json({ error: "Method not supported" }, 400);
     } catch (error) {
-      return new Response(JSON.stringify({ error: error instanceof Error ? error.message : String(error) }), {
-        status: 500,
-        headers: {
-          'Content-Type': 'application/json',
-          'Access-Control-Allow-Origin': '*',
-        },
-      });
+      return json({ error: error instanceof Error ? error.message : String(error) }, 500);
     }
   },
 };
