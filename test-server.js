@@ -3,6 +3,7 @@ import { readFileSync } from 'fs';
 
 // Test the MCP server by sending a tools/list request
 async function testServer() {
+  let passed = false;
   console.log('Starting MCP server test...');
   
   const server = spawn('node', ['dist/index.js'], {
@@ -29,8 +30,10 @@ async function testServer() {
         response.result.tools.forEach(tool => {
           console.log(`  - ${tool.name}: ${tool.description}`);
         });
+        passed = response.result.tools.length > 0;
       }
       
+      clearTimeout(timer);
       server.kill();
     } catch (e) {
       console.log('Raw output:', data.toString());
@@ -43,14 +46,18 @@ async function testServer() {
 
   server.on('close', (code) => {
     console.log(`\nServer process exited with code ${code}`);
+    process.exit(passed ? 0 : 1);
   });
 
   // Timeout after 5 seconds
-  setTimeout(() => {
+  const timer = setTimeout(() => {
     console.log('⏰ Test timeout - killing server');
     server.kill();
   }, 5000);
 }
 
-testServer().catch(console.error);
+testServer().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});
 
