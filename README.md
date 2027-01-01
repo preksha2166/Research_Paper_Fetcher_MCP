@@ -4,6 +4,7 @@
 
 **Intelligent research paper discovery and management with AI-powered summaries**
 
+[![CI](https://github.com/preksha2166/Research_Paper_Fetcher_MCP/actions/workflows/ci.yml/badge.svg)](https://github.com/preksha2166/Research_Paper_Fetcher_MCP/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-007ACC?style=for-the-badge&logo=opensourceinitiative&logoColor=white)](https://opensource.org/licenses/MIT)
 [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://typescriptlang.org/)
 [![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
