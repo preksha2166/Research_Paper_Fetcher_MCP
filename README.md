@@ -50,14 +50,12 @@
 
 3. **Set up environment variables**
    ```bash
-   # Copy the example file
+   # Copy the example file, then fill in the keys you have
    cp .env.example .env
-   
-   # Edit .env with your API keys
-   GROQ_API_KEY=your_groq_api_key_here
-   IEEE_API_KEY=your_ieee_api_key_here
-   SPRINGER_API_KEY=your_springer_api_key_here
    ```
+   Only `GROQ_API_KEY` is needed (for `generate_summary`). arXiv, PubMed and
+   Crossref search work without keys; IEEE and Springer are used only when
+   their keys are set.
 
 4. **Build and start**
    ```bash
