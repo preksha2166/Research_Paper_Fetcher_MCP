@@ -157,7 +157,7 @@ forward slashes). Restart Claude Desktop after saving.
   "mcpServers": {
     "research-paper-fetcher": {
       "command": "node",
-      "args": ["path/to/Research_Paper_Fetcher_MCP/dist/index.js"],
+      "args": ["/absolute/path/to/Research_Paper_Fetcher_MCP/dist/index.js"],
       "env": {
         "GROQ_API_KEY": "your_groq_key_here",
         "IEEE_API_KEY": "your_ieee_key_here",
@@ -167,6 +167,17 @@ forward slashes). Restart Claude Desktop after saving.
   }
 }
 ```
+
+### Claude Code
+
+```bash
+npm run build
+claude mcp add research-paper-fetcher \
+  -e GROQ_API_KEY=your_groq_key_here \
+  -- node /absolute/path/to/Research_Paper_Fetcher_MCP/dist/index.js
+```
+
+Check it with `claude mcp list`, or `/mcp` inside a session.
 
 ## 📊 Data Sources
 
