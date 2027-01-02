@@ -303,20 +303,12 @@ CI runs the same three on every push and pull request.
 
 ## 🤝 Contributing
 
-We welcome contributions! Please see our [Contributing Guidelines](CONTRIBUTING.md) for details.
+Contributions are welcome.
 
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
-
-## 📚 Documentation
-
-- [Project Implementation Details](docs/project_implementation.md)
-- [API Documentation](docs/api.md)
-- [Configuration Guide](docs/configuration.md)
-- [Troubleshooting](docs/troubleshooting.md)
+1. Open an issue describing the bug or idea
+2. Create a branch (`git checkout -b fix/short-name`)
+3. Run `npm run typecheck && npm run build && npm run test:smoke`
+4. Open a pull request that references the issue
 
 ## 🐛 Troubleshooting
 
