@@ -144,7 +144,13 @@ src/
 
 ## 🔌 Claude Desktop Integration
 
-Add this server to your Claude Desktop configuration:
+Run `npm run build` first, then add the server to `claude_desktop_config.json`:
+
+- macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`
+- Windows: `%APPDATA%\Claude\claude_desktop_config.json`
+
+Use the **absolute** path to `dist/index.js` (on Windows, escape backslashes or use
+forward slashes). Restart Claude Desktop after saving.
 
 ```json
 {
