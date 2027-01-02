@@ -280,31 +280,26 @@ interface Paper {
 
 ```
 ├── src/
-│   ├── index.ts          # Main MCP server entry point
-│   ├── tools/            # MCP tool implementations
-│   ├── services/         # API service integrations
+│   ├── index.ts          # MCP server entry point (stdio)
+│   ├── worker.ts         # Cloudflare Workers entry point
+│   ├── tools/            # One file per MCP tool
+│   ├── services/         # arXiv, PubMed, Crossref, IEEE, Springer, Groq clients
 │   ├── types/            # TypeScript type definitions
-│   └── utils/            # Helper utilities
-├── docs/                 # Documentation
-├── tests/                # Test suites
-└── dist/                 # Built output
+│   └── utils/            # PDF download and rate limiting helpers
+├── test-server.js        # Smoke test: starts the server and lists its tools
+├── mcp-client.js         # Interactive command-line client
+└── dist/                 # Built output (npm run build)
 ```
 
-### Running Tests
+### Checks
 
 ```bash
-npm test              # Run all tests
-npm run test:watch    # Watch mode
-npm run test:coverage # Coverage report
+npm run typecheck     # TypeScript validation (tsc --noEmit)
+npm run build         # Compile to dist/
+npm run test:smoke    # Start the built server and check it lists its tools
 ```
 
-### Code Quality
-
-```bash
-npm run lint          # ESLint check
-npm run format        # Prettier formatting
-npm run type-check    # TypeScript validation
-```
+CI runs the same three on every push and pull request.
 
 ## 🤝 Contributing
 
