@@ -250,10 +250,11 @@ const results = await searchPapers({
 
 | Tool Name | Description | Parameters |
 |-----------|-------------|------------|
-| `search_papers` | Search for academic papers | `query`, `sources`, `limit`, `filters` |
-| `fetch_paper` | Get detailed paper information | `id`, `source` |
-| `get_citations` | Retrieve paper citations | `paperId`, `format` |
-| `download_pdf` | Download paper PDF (when available) | `paperId`, `source` |
+| `search_papers` | Search arXiv, PubMed, Crossref (and IEEE/Springer with keys) | `query`, `filters` (`yearFrom`, `yearTo`, `openAccessOnly`, `maxResults`, `sortBy`) |
+| `generate_summary` | AI summary of a paper via Groq | `paperId`, `summaryType` (`brief`, `detailed`, `methodology`, `findings`) |
+| `export_citations` | Format papers as citations | `papers`, `format` (`bibtex`, `apa`, `ieee`, `mla`; default `bibtex`) |
+| `fetch_pdf` | Download a paper's PDF when one is available | `paper`, `saveLocation` |
+| `save_to_workspace` | Save results to a workspace | `papers`, `workspace` (`local`, `notion`, `owncloud`), `workspaceConfig` |
 
 ### Response Schema
 
