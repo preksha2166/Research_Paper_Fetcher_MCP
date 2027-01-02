@@ -248,10 +248,11 @@ const results = await searchPapers({
 
 | Tool Name | Description | Parameters |
 |-----------|-------------|------------|
-| `search_papers` | Search for academic papers | `query`, `sources`, `limit`, `filters` |
-| `fetch_paper` | Get detailed paper information | `id`, `source` |
-| `get_citations` | Retrieve paper citations | `paperId`, `format` |
-| `download_pdf` | Download paper PDF (when available) | `paperId`, `source` |
+| `search_papers` | Search arXiv, PubMed, Crossref (and IEEE/Springer with keys) | `query`, `filters` (`yearFrom`, `yearTo`, `openAccessOnly`, `maxResults`, `sortBy`) |
+| `generate_summary` | AI summary of a paper via Groq | `paperId`, `summaryType` (`brief`, `detailed`, `methodology`, `findings`) |
+| `export_citations` | Format papers as citations | `papers`, `format` (`bibtex`, `apa`, `ieee`, `mla`; default `bibtex`) |
+| `fetch_pdf` | Download a paper's PDF when one is available | `paper`, `saveLocation` |
+| `save_to_workspace` | Save results to a workspace | `papers`, `workspace` (`local`, `notion`, `owncloud`), `workspaceConfig` |
 
 ### Response Schema
 
@@ -277,48 +278,35 @@ interface Paper {
 
 ```
 ├── src/
-│   ├── index.ts          # Main MCP server entry point
-│   ├── tools/            # MCP tool implementations
-│   ├── services/         # API service integrations
+│   ├── index.ts          # MCP server entry point (stdio)
+│   ├── worker.ts         # Cloudflare Workers entry point
+│   ├── tools/            # One file per MCP tool
+│   ├── services/         # arXiv, PubMed, Crossref, IEEE, Springer, Groq clients
 │   ├── types/            # TypeScript type definitions
-│   └── utils/            # Helper utilities
-├── docs/                 # Documentation
-├── tests/                # Test suites
-└── dist/                 # Built output
+│   └── utils/            # PDF download and rate limiting helpers
+├── test-server.js        # Smoke test: starts the server and lists its tools
+├── mcp-client.js         # Interactive command-line client
+└── dist/                 # Built output (npm run build)
 ```
 
-### Running Tests
+### Checks
 
 ```bash
-npm test              # Run all tests
-npm run test:watch    # Watch mode
-npm run test:coverage # Coverage report
+npm run typecheck     # TypeScript validation (tsc --noEmit)
+npm run build         # Compile to dist/
+npm run test:smoke    # Start the built server and check it lists its tools
 ```
 
-### Code Quality
-
-```bash
-npm run lint          # ESLint check
-npm run format        # Prettier formatting
-npm run type-check    # TypeScript validation
-```
+CI runs the same three on every push and pull request.
 
 ## 🤝 Contributing
 
-We welcome contributions! Please see our [Contributing Guidelines](CONTRIBUTING.md) for details.
+Contributions are welcome.
 
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
-
-## 📚 Documentation
-
-- [Project Implementation Details](docs/project_implementation.md)
-- [API Documentation](docs/api.md)
-- [Configuration Guide](docs/configuration.md)
-- [Troubleshooting](docs/troubleshooting.md)
+1. Open an issue describing the bug or idea
+2. Create a branch (`git checkout -b fix/short-name`)
+3. Run `npm run typecheck && npm run build && npm run test:smoke`
+4. Open a pull request that references the issue
 
 ## 🐛 Troubleshooting
 
